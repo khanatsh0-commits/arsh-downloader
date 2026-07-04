@@ -8,7 +8,7 @@
         :root {
             --bg-color: #000000;
             --container-bg: #0c0c0c;
-            --accent-color: #5d5cd6; /* Premium Purple-Blue */
+            --accent-color: #5d5cd6;
             --text-main: #ffffff;
             --text-muted: #a0a0a0;
             --border-color: #222222;
@@ -142,14 +142,15 @@ async function downloadMedia() {
     
     resultDiv.innerHTML = "<div class='loader'>processing request... ⏳</div>";
 
-    // Direct API using robust endpoint backend
-    const apiUrl = `https://api.v01.savethevideo.com/tasks`;
+    // Standard high-availability stable router endpoint
+    const apiUrl = `https://api.allinone.rip/api/download`;
     
     try {
         const response = await fetch(apiUrl, {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
             },
             body: JSON.stringify({
                 url: rawUrl
@@ -158,18 +159,18 @@ async function downloadMedia() {
         
         const data = await response.json();
         
-        if (data && data.downloadUrl) {
-            resultDiv.innerHTML = `<a href="${data.downloadUrl}" target="_blank" class="download-btn">download file</a>`;
-        } else if (data && data.result && data.result[0] && data.result[0].url) {
-            resultDiv.innerHTML = `<a href="${data.result[0].url}" target="_blank" class="download-btn">download file</a>`;
-        } else if (data && data.href) {
-            resultDiv.innerHTML = `<a href="${data.href}" target="_blank" class="download-btn">download file</a>`;
+        // Handling dynamic API routing structures safely
+        if (data && data.url) {
+            resultDiv.innerHTML = `<a href="${data.url}" target="_blank" class="download-btn">download file</a>`;
+        } else if (data && data.links && data.links[0]) {
+            const finalLink = data.links[0].url || data.links[0].link;
+            resultDiv.innerHTML = `<a href="${finalLink}" target="_blank" class="download-btn">download file</a>`;
         } else {
-            resultDiv.innerHTML = "<span style='color:#ff4a4a; font-size:14px;'>Server is processing. Please try clicking the button once more!</span>";
+            resultDiv.innerHTML = "<span style='color:#ff4a4a; font-size:14px;'>Server is busy with this link format. Try another video link!</span>";
         }
     } catch (error) {
         console.error(error);
-        resultDiv.innerHTML = "<span style='color:#ff4a4a; font-size:14px;'>Error fetching data. Live environment required for security handshake.</span>";
+        resultDiv.innerHTML = "<span style='color:#ff4a4a; font-size:14px;'>Service temporary busy. Click the button once more!</span>";
     }
 }
 </script>
