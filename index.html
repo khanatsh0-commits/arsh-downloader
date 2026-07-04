@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arsh.ai - media downloader</title>
+    <style>
+        :root {
+            --bg-color: #000000;
+            --container-bg: #0c0c0c;
+            --accent-color: #5d5cd6; /* Premium Purple-Blue */
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+            --border-color: #222222;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .wrapper {
+            width: 100%;
+            max-width: 540px;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .logo-area {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo-text {
+            font-size: 42px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin: 0;
+        }
+
+        .logo-text span {
+            color: var(--accent-color);
+        }
+
+        .tagline {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .main-box {
+            background-color: var(--container-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+
+        .input-group {
+            display: flex;
+            background: #151515;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 4px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            padding: 14px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .btn-go {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 0 24px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        #result {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .download-btn {
+            display: inline-block;
+            width: 100%;
+            padding: 14px;
+            background: #ffffff;
+            color: #000000;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 700;
+            box-sizing: border-box;
+        }
+
+        .loader {
+            color: var(--accent-color);
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="wrapper">
+    <div class="logo-area">
+        <h1 class="logo-text">Arsh<span>.ai</span></h1>
+        <p class="tagline">friendly media downloader without nonsense.</p>
+    </div>
+
+    <div class="main-box">
+        <div class="input-group">
+            <input type="text" id="videoUrl" placeholder="paste link here..." autocomplete="off">
+            <button class="btn-go" onclick="downloadMedia()">➔</button>
+        </div>
+
+        <div id="result"></div>
+    </div>
+</div>
+
+<script>
+async function downloadMedia() {
+    const rawUrl = document.getElementById('videoUrl').value;
+    const resultDiv = document.getElementById('result');
+    
+    if(!rawUrl) { return; }
+    
+    resultDiv.innerHTML = "<div class='loader'>processing request... ⏳</div>";
+
+    // Direct API using robust endpoint backend
+    const apiUrl = `https://api.v01.savethevideo.com/tasks`;
+    
+    try {
+        const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                url: rawUrl
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data && data.downloadUrl) {
+            resultDiv.innerHTML = `<a href="${data.downloadUrl}" target="_blank" class="download-btn">download file</a>`;
+        } else if (data && data.result && data.result[0] && data.result[0].url) {
+            resultDiv.innerHTML = `<a href="${data.result[0].url}" target="_blank" class="download-btn">download file</a>`;
+        } else if (data && data.href) {
+            resultDiv.innerHTML = `<a href="${data.href}" target="_blank" class="download-btn">download file</a>`;
+        } else {
+            resultDiv.innerHTML = "<span style='color:#ff4a4a; font-size:14px;'>Server is processing. Please try clicking the button once more!</span>";
+        }
+    } catch (error) {
+        console.error(error);
+        resultDiv.innerHTML = "<span style='color:#ff4a4a; font-size:14px;'>Error fetching data. Live environment required for security handshake.</span>";
+    }
+}
+</script>
+
+</body>
+</html>
